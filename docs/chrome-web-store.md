@@ -15,16 +15,18 @@ Copy each block into the matching field in the Developer Dashboard.
 
 > Discover Keywords. Uncover Opportunities. Collect Google Autocomplete suggestions for SEO niche research.
 
-**Description** (updated for v0.4.1; paste this into the Store listing tab):
+**Description** (updated for v0.5.0; paste this into the Store listing tab):
 
 ```
-NicheSpark collects the real suggestions Google Autocomplete shows and turns them into an organized keyword list for your niche. It's built for SEO researchers, bloggers and site owners who want long-tail keywords without typing queries and copying suggestions by hand.
+NicheSpark collects the real suggestions Google Autocomplete shows and turns them into an organized keyword list for your niche — then lets you pull the headings, paragraphs and meta data off any page with one click. It's built for SEO researchers, bloggers and site owners who want long-tail keywords and on-page SEO details without typing queries, copying suggestions, or opening "View Source" by hand.
 
 HOW IT WORKS
 1. Create a project from a seed keyword, for example "mobile car detailing".
 2. Choose a research method: A to Z, prefix, suffix, questions or your own templates.
 3. Click Start. NicheSpark opens Google Search in a background tab, enters each query and reads the suggestions Google displays.
 4. Review, filter, copy and export your keywords.
+
+Or skip straight to on-page SEO: open the popup on any website and click "Analyze this page" to see its headings, paragraphs, meta tags and word counts in a new tab.
 
 RESEARCH METHODS
 • A to Z: seed + every letter (start from any letter)
