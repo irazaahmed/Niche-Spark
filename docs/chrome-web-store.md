@@ -36,6 +36,7 @@ RESEARCH METHODS
 Every query can be previewed before collection starts.
 
 FEATURES
+• Page Analyzer: click "Analyze this page" on any website to pull its headings, paragraphs, meta data (description, canonical, Open Graph, Twitter card) and word counts into a dashboard view you can copy from or export as JSON. Runs only on the tab you're viewing, only when you click it.
 • Real suggestions only. Nothing is invented or shown as sample data.
 • Automatic saving after every query, with deduplication (case and spacing ignored)
 • Source tracking: see which queries and methods found each keyword
@@ -57,7 +58,8 @@ RESPECTFUL BY DESIGN
 PRIVATE
 • Your projects and keywords sync only to your own NicheSpark account. Other users can't see them.
 • No ads, no tracking, and your research is never sold.
-• Runs only on Google Search pages. No access to your browsing history, cookies or other websites.
+• Keyword collection runs only on Google Search pages. Page Analyzer reads the page you're viewing only when you click "Analyze this page" — never automatically, never in the background, and that page's content is never saved or sent anywhere; it's just shown to you.
+• No access to your browsing history or cookies, on Google or any other site.
 
 Note: suggestions reflect what Google shows in your browser at that moment, which can vary by location, language and sign-in state. NicheSpark does not show search volume or difficulty.
 
@@ -154,6 +156,34 @@ for them (any email and password) and paste:
 Sign in with email: <test email>  Password: <test password>
 Or click "Create an account" to make a new one. Google sign-in also works.
 ```
+
+## Privacy practices for v0.5.0
+
+**Single purpose** (replaces the v0.4.0 wording):
+
+```
+NicheSpark helps users research SEO keywords and on-page content by collecting the Google Autocomplete suggestions shown for queries the user chooses, and, when the user asks, by extracting headings, paragraphs and meta data from the page they're currently viewing — saving both to an organized view that is synced to the user's NicheSpark account where applicable.
+```
+
+**New permission justifications** (keep the earlier ones):
+
+- `activeTab`:
+  ```
+  Lets the user's own click on "Analyze this page" in the popup read headings, paragraphs and meta data from the tab they are currently viewing. Grants access only to that one tab, only after that click; the extension cannot read any tab the user hasn't explicitly asked it to.
+  ```
+- `scripting`:
+  ```
+  Injects the Page Analyzer's read-only extraction code into the active tab (under the activeTab grant above) to collect headings, paragraphs, meta tags, and image/link counts. Nothing is modified on the page; nothing is read without the user's click.
+  ```
+
+**Data usage**: add to the ticked categories —
+- **Website content** now also covers the headings, paragraphs and meta data a
+  user chooses to extract with Page Analyzer, in addition to the Google
+  Autocomplete suggestions. This data is shown to the user and held only in
+  `chrome.storage.session` (cleared when the browser closes); it is never
+  written to the account, synced, or sent anywhere.
+
+Certify the same three statements as before.
 
 ## Distribution tab
 

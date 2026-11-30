@@ -11,6 +11,9 @@ import { useRemoteChange } from '../ui/account';
 import { AccountBar } from '../ui/AuthGate';
 import { addPackToList, type ModifierPack } from '../core/modifierPacks';
 import type { ResearchMethod } from '../shared/types';
+import { extractPageData } from '../content/pageAnalyzerInject';
+import { summarizePageAnalysis } from '../core/pageAnalyzer';
+import { saveLatestAnalysis } from '../ui/pageAnalyzerStore';
 
 interface Summary {
   keywords: number;
@@ -26,6 +29,8 @@ export function Popup() {
   const [error, setError] = useState<unknown>(null);
   const job = useJob();
   const remoteChange = useRemoteChange();
+  const [analyzing, setAnalyzing] = useState(false);
+  const [analyzeError, setAnalyzeError] = useState<unknown>(null);
 
   const load = useCallback(async () => {
     try {
@@ -73,6 +78,35 @@ export function Popup() {
     await load();
   }
 
+  /**
+   * Reads the current tab's headings, paragraphs and meta data, then opens
+   * the dashboard's Page Analyzer to show it. Runs with activeTab, so it
+   * only ever sees the tab the user is looking at right now, and only after
+   * they click this button — never automatically or in the background.
+   */
+  async function analyzeCurrentPage() {
+    setAnalyzeError(null);
+    setAnalyzing(true);
+    try {
+      const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+      if (!tab?.id) throw new Error('No active tab found.');
+      const [injected] = await chrome.scripting.executeScript({ target: { tabId: tab.id }, func: extractPageData });
+      if (!injected?.result) throw new Error('Could not read this page.');
+      await saveLatestAnalysis(summarizePageAnalysis(injected.result));
+      await chrome.tabs.create({ url: `${dashboardUrl()}#analyzer` });
+    } catch (e) {
+      setAnalyzeError(
+        new Error(
+          `Can't analyze this page. Browser pages, the Chrome Web Store, and PDFs can't be read by extensions. (${
+            e instanceof Error ? e.message : String(e)
+          })`,
+        ),
+      );
+    } finally {
+      setAnalyzing(false);
+    }
+  }
+
   const selected = projects?.find((p) => p.id === selectedId);
 
   return (
@@ -80,6 +114,14 @@ export function Popup() {
       <Brand />
       <AccountBar compact />
       <ErrorAlert error={error} />
+
+      <section className="card stack" aria-label="Page Analyzer">
+        <button className="btn" type="button" onClick={() => void analyzeCurrentPage()} disabled={analyzing}>
+          {analyzing ? 'Reading this page…' : 'Analyze this page'}
+        </button>
+        <p className="muted small">Pulls headings, paragraphs, meta data and word counts from the tab you're on.</p>
+        <ErrorAlert error={analyzeError} />
+      </section>
 
       {projects === null ? (
         <p className="muted" role="status">

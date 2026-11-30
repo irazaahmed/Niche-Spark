@@ -6,6 +6,7 @@ import { setLastProjectId } from '../ui/preferences';
 import { useRemoteChange } from '../ui/account';
 import { AccountBar } from '../ui/AuthGate';
 import { ImportBackup } from './ImportBackup';
+import { PageAnalyzerView } from './PageAnalyzerView';
 import { ProjectView } from './ProjectView';
 
 function projectIdFromHash(): string | undefined {
@@ -13,10 +14,15 @@ function projectIdFromHash(): string | undefined {
   return match?.[1] ? decodeURIComponent(match[1]) : undefined;
 }
 
+function isAnalyzerHash(): boolean {
+  return location.hash === '#analyzer';
+}
+
 export function Dashboard() {
   const storage = getStorage();
   const [projects, setProjects] = useState<Project[] | null>(null);
   const [selectedId, setSelectedId] = useState<string | undefined>(projectIdFromHash);
+  const [analyzerMode, setAnalyzerMode] = useState(isAnalyzerHash);
   const [error, setError] = useState<unknown>(null);
   const remoteChange = useRemoteChange();
 
@@ -31,15 +37,24 @@ export function Dashboard() {
 
   useEffect(() => {
     void load();
-    const onHash = () => setSelectedId(projectIdFromHash());
+    const onHash = () => {
+      setSelectedId(projectIdFromHash());
+      setAnalyzerMode(isAnalyzerHash());
+    };
     window.addEventListener('hashchange', onHash);
     return () => window.removeEventListener('hashchange', onHash);
   }, [load, remoteChange]);
 
   function select(id: string | undefined) {
     location.hash = id ? `project=${encodeURIComponent(id)}` : '';
+    setAnalyzerMode(false);
     setSelectedId(id);
     void setLastProjectId(id);
+  }
+
+  function openAnalyzer() {
+    location.hash = 'analyzer';
+    setAnalyzerMode(true);
   }
 
   async function create(input: NewProjectInput) {
@@ -64,8 +79,8 @@ export function Dashboard() {
               <li key={p.id}>
                 <button
                   type="button"
-                  className={`project-item${p.id === selectedId ? ' active' : ''}`}
-                  aria-current={p.id === selectedId ? 'page' : undefined}
+                  className={`project-item${!analyzerMode && p.id === selectedId ? ' active' : ''}`}
+                  aria-current={!analyzerMode && p.id === selectedId ? 'page' : undefined}
                   onClick={() => select(p.id)}
                 >
                   <span className="project-name">{p.name}</span>
@@ -73,6 +88,23 @@ export function Dashboard() {
                 </button>
               </li>
             ))}
+          </ul>
+        </nav>
+
+        <nav className="stack">
+          <h2 className="sidebar-title">Tools</h2>
+          <ul className="project-list">
+            <li>
+              <button
+                type="button"
+                className={`project-item${analyzerMode ? ' active' : ''}`}
+                aria-current={analyzerMode ? 'page' : undefined}
+                onClick={openAnalyzer}
+              >
+                <span className="project-name">Page Analyzer</span>
+                <span className="muted small">Headings, paragraphs, meta data</span>
+              </button>
+            </li>
           </ul>
         </nav>
         <details className="card" open={projects?.length === 0}>
@@ -91,7 +123,9 @@ export function Dashboard() {
 
       <main className="main">
         <ErrorAlert error={error} />
-        {selected ? (
+        {analyzerMode ? (
+          <PageAnalyzerView />
+        ) : selected ? (
           <ProjectView
             // Changes pulled from another device reload the project view.
             key={`${selected.id}:${remoteChange}`}

@@ -35,6 +35,7 @@ There is no paid API.
 | Popup UI | `src/popup/` |
 | Dashboard UI | `src/dashboard/` |
 | CSV / JSON / clipboard export and JSON import | `src/core/export*.ts` *(Phase 6)* |
+| Page Analyzer: on-page SEO extraction (headings, paragraphs, meta, word counts) | `src/content/pageAnalyzerInject.ts` (DOM extraction, injected on demand), `src/core/pageAnalyzer.ts` (pure summarizing), `src/dashboard/PageAnalyzerView.tsx` |
 
 UI components never touch `chrome.*` or IndexedDB directly. They go through the
 storage service and a small messaging client. That keeps the core logic reusable
@@ -130,5 +131,18 @@ IndexedDB is shared by the service worker, popup, and dashboard.
 | `storage` | Small settings and job-state flags |
 | `unlimitedStorage` | Large keyword collections in IndexedDB will not hit quota limits |
 | Host access to the listed Google domains | Run the adapter content script on Google Search only |
+| `activeTab` + `scripting` (from v0.5.0) | Reads headings, paragraphs and meta data from the current tab only when the user clicks "Analyze this page" in the popup — never automatically, and never on any tab other than the one the user is looking at |
 
 There is no `history`, `cookies`, or `<all_urls>` access.
+
+## Page Analyzer (v0.5.0)
+
+A separate, user-initiated tool: from the popup, "Analyze this page" injects
+`extractPageData()` (`src/content/pageAnalyzerInject.ts`) into the active tab
+via `chrome.scripting.executeScript` under the `activeTab` grant. It collects
+headings, paragraphs, meta/OG/Twitter tags, and image/link counts as plain
+data (no DOM nodes), which the popup summarizes with the pure helpers in
+`src/core/pageAnalyzer.ts` (word counts, heading-level breakdown) and stores
+in `chrome.storage.session` — a transient, single-slot handoff to the
+dashboard's Page Analyzer view, not part of the IndexedDB research data model.
+It is never saved per-project and never synced to the account.
